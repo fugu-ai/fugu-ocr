@@ -342,11 +342,16 @@ def demo(args):
     return status
 
 
+def help_text():
+    """The help `fugu-ocr --help` and `fugu-ocr quick --help` print."""
+    note = " and --text-layer=fast" if weights.RELEASE["text_layer"] else " alone (this build has no --text-layer)"
+    return USAGE.format(quick=note)
+
+
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help", "help"):
-        note = " and --text-layer=fast" if weights.RELEASE["text_layer"] else " alone (this build has no --text-layer)"
-        print(USAGE.format(quick=note), end=""); return 0
+        print(help_text(), end=""); return 0
     if args[0] == "--version":
         print(f"fugu-ocr {__version__} (reader {weights.RELEASE['release']})"); return 0
     if args[0] == "--reader-help":
@@ -363,6 +368,8 @@ def main(argv=None):
         return demo(args[1:])
     quick = args[0] == "quick" or "--quick" in args
     args = [a for a in (args[1:] if args[0] == "quick" else args) if a != "--quick"]
+    if not args or args[0] in ("-h", "--help", "help"):
+        print(help_text(), end=""); return 0
     if quick and not weights.RELEASE["text_layer"]:
         print("fugu-ocr: note: this build has no --text-layer; quick uses the small reader alone", file=sys.stderr)
     modes = {"--file-list", "--submit", "--serve"} & {a.partition("=")[0] for a in args}
