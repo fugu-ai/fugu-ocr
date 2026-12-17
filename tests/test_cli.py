@@ -72,6 +72,27 @@ def test_the_full_reader_on_a_cpu_comes_with_a_warning_about_its_speed(full_on_c
     assert "about 11 s a page" in done.stderr
 
 
+def test_quick_with_help_prints_the_help_text(tmp_path):
+    """`fugu-ocr quick --help` asks for help, not for a PDF named --help."""
+    done = run(["quick", "--help"], tmp_path, FUGU_OCR_GPU="none")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.startswith("fugu-ocr <file.pdf> [options]"), done.stdout
+    assert "fugu-ocr quick <file.pdf> [options]" in done.stdout
+    assert "Traceback" not in done.stderr
+
+
+def test_quick_with_short_help_flag_prints_the_help_text(tmp_path):
+    done = run(["quick", "-h"], tmp_path, FUGU_OCR_GPU="none")
+    assert done.returncode == 0, done.stderr
+    assert "fugu-ocr quick <file.pdf> [options]" in done.stdout
+
+
+def test_quick_without_a_file_prints_the_help_text(tmp_path):
+    done = run(["quick"], tmp_path, FUGU_OCR_GPU="none")
+    assert done.returncode == 0, done.stderr
+    assert "fugu-ocr quick <file.pdf> [options]" in done.stdout
+
+
 def test_demo_reads_the_bundled_statement(tmp_path):
     done = run(["demo", "--no-open", "--threads", "1"], tmp_path, FUGU_OCR_GPU="none")
     assert "Larkspur & Vane Holdings plc" in done.stdout, done.stderr
